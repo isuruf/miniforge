@@ -55,14 +55,10 @@ if [[ "${TARGET_PLATFORM}" != win-* ]]; then
     MICROMAMBA_BUILD=1
     mkdir "${TEMP_DIR}/micromamba"
     pushd "${TEMP_DIR}/micromamba"
-    MICROMAMBA_SOURCE_URL="${MICROMAMBA_SOURCE_URL:-https://anaconda.org/conda-forge/micromamba/${MICROMAMBA_VERSION}/download/${TARGET_PLATFORM}/micromamba-${MICROMAMBA_VERSION}-${MICROMAMBA_BUILD}.tar.bz2}"
-    curl -L -O "${MICROMAMBA_SOURCE_URL}"
-    $(which bsdtar || which tar) -xf "micromamba-${MICROMAMBA_VERSION}-${MICROMAMBA_BUILD}.tar.bz2"
-    if [[ "${TARGET_PLATFORM}" == win-* ]]; then
-      MICROMAMBA_FILE="${PWD}/Library/bin/micromamba.exe"
-    else
-      MICROMAMBA_FILE="${PWD}/bin/micromamba"
-    fi
+    MICROMAMBA_SOURCE_URL="${MICROMAMBA_SOURCE_URL:-https://github.com/conda-forge/micromamba-pixi-releases/releases/download/${MICROMAMBA_VERSION}-${MICROMAMBA_BUILD}/micromamba-${TARGET_PLATFORM}}"
+    MICROMAMBA_FILE="${PWD}/micromamba"
+    curl -fL --retry 3 -o "${MICROMAMBA_FILE}" "${MICROMAMBA_SOURCE_URL}"
+    chmod +x "${MICROMAMBA_FILE}"
     popd
     EXTRA_CONSTRUCTOR_ARGS="${EXTRA_CONSTRUCTOR_ARGS} --conda-exe ${MICROMAMBA_FILE}"
 fi
